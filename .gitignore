@@ -1,0 +1,31 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+env/
+.eggs/
+
+# Generated data (regenerate with: python preprocess_data.py)
+dashboard_data.json
+
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Lock files
+uv.lock
+
+# Jupyter checkpoints
+.ipynb_checkpoints/
+
+# Environment
+.env
+.env.local

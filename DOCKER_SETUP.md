@@ -76,7 +76,7 @@ If you prefer to edit `.ipynb` notebooks directly in VS Code or Cursor (instead 
 
 5. **Optional**: If you still want JupyterLab, open a terminal in VS Code/Cursor and run:
    ```bash
-   jupyter lab --ip=0.0.0.0 --port=8888 --no-browser --allow-root
+   uv run jupyter lab --ip=0.0.0.0 --port=8888 --no-browser
    ```
    Then open `http://localhost:8888` in your browser.
 
@@ -108,9 +108,11 @@ If you prefer to edit `.ipynb` notebooks directly in VS Code or Cursor (instead 
 
 The Docker container includes:
 - **Python 3.12** (stable version with good package compatibility)
-- All required packages from `requirements.txt`
+- **uv** - Fast Python package manager for dependency management
+- All required packages from `pyproject.toml` (managed by uv)
 - **JupyterLab** pre-configured and ready to use
 - **NLTK data** pre-downloaded
+- **Non-root user** for better security
 
 ## Troubleshooting
 
@@ -133,7 +135,14 @@ The notebooks directory is mounted as a volume, so changes should persist. If no
 2. Refresh the JupyterLab browser tab
 
 ### Selenium/Chrome issues
-The container doesn't include Chrome and ChromeDriver for simplicity. If you really want to use those try and install it on your own
+The Docker container **includes Chromium and ChromeDriver** pre-installed. The notebooks are designed to run inside Docker.
+
+If you run the notebook **outside Docker** (on your local machine), you'll need to install Chromium and ChromeDriver manually:
+- **Ubuntu/Debian**: `sudo apt-get install -y chromium chromium-driver`
+- **Mac**: `brew install chromium chromedriver`
+- **Windows**: `choco install chromium chromedriver`
+
+**Recommended**: Always run this project inside Docker with `docker compose up --build` to ensure everything works consistently.
 
 ## Additional Commands
 
@@ -147,11 +156,13 @@ docker compose exec jupyter bash
 docker compose logs -f jupyter
 ```
 
-### Rebuild after changing requirements.txt
+### Rebuild after changing dependencies
 ```bash
 docker compose build --no-cache
 docker compose up
 ```
+
+To add new packages, use `uv add <package>` then rebuild.
 
 ## Notes
 

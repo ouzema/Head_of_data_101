@@ -11,12 +11,10 @@ services:
       - ./data:/workspace/data
       # Mount SQL directory
       - ./sql:/workspace/sql
-      # Mount root for any other files
-      - .:/workspace
     environment:
       - JUPYTER_ENABLE_LAB=yes
     stdin_open: true
     tty: true
-    # Keep container running
-    command: jupyter lab --ip=0.0.0.0 --port=8888 --no-browser --allow-root --NotebookApp.token='' --NotebookApp.password='' --notebook-dir=/workspace
+    user: appuser
+    command: uv run jupyter lab --ip=0.0.0.0 --port=8888 --no-browser --NotebookApp.token='' --NotebookApp.password='' --notebook-dir=/workspace
 

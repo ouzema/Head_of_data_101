@@ -1,29 +1,44 @@
-# Dev Container Dockerfile - extends the main Dockerfile but doesn't auto-start JupyterLab
+# Dev Container Dockerfile - uses uv for package management
 FROM python:3.12-slim
+
+# Install system dependencies and uv
+RUN apt-get update && apt-get install -y \
+    build-essential \
+    curl \
+    git \
+    chromium \
+    chromium-driver \
+    && rm -rf /var/lib/apt/lists/* \
+    && curl -LsSf https://astral.sh/uv/install.sh | sh
+
+# Create non-root user
+RUN useradd -m -s /bin/bash appuser
 
 # Set working directory
 WORKDIR /workspace
 
-# Install minimal system dependencies (needed for compiling some Python packages)
-RUN apt-get update && apt-get install -y \
-    build-essential \
-    && rm -rf /var/lib/apt/lists/*
+# Copy project files for uv
+COPY pyproject.toml uv.lock ./
 
-# Upgrade pip
-RUN pip install --no-cache-dir --upgrade pip setuptools wheel
-
-# Copy requirements and install Python packages
-COPY requirements.txt .
-RUN pip install --no-cache-dir numpy==1.26.4 && \
-    pip install --no-cache-dir -r requirements.txt
+# Install dependencies with uv
+ENV PATH="/root/.local/bin:$PATH"
+RUN uv sync --frozen
 
 # Download NLTK data
-RUN python -c "import nltk; nltk.download('punkt'); nltk.download('stopwords'); nltk.download('vader_lexicon')" || true
+RUN uv run python -c "import nltk; nltk.download('punkt'); nltk.download('stopwords'); nltk.download('vader_lexicon')" || true
+
+# Change ownership of the workspace to appuser
+RUN chown -R appuser:appuser /workspace
+
+# Switch to non-root user
+USER appuser
+
+# Add uv and venv to PATH
+ENV PATH="/home/appuser/.local/bin:/workspace/.venv/bin:$PATH"
 
 # Expose Jupyter port (if students want to use JupyterLab manually)
 EXPOSE 8888
 
 # Keep container running - VS Code/Cursor will connect to this
-# Students can run 'jupyter lab' manually if they want the web interface
 CMD ["sleep", "infinity"]
 
